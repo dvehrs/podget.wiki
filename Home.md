@@ -2,7 +2,48 @@ Welcome to the Podget wiki!
 
 ## Advanced Use of Serverlist Options
 
-### Determining if options will help a feed.
+When we download items from a Podcast feed, we often find there are filename issues with the downloaded files.  There are a few ways we can try to mitigate those.  In version 0.9.1 of Podget we added the ability to rename the downloaded file based on the contents of the TITLE tag just before or after it in the feed.  Before that we could look at the tags set by the server on the downloaded file to see if there was a better option to rename to.
+
+### Title Tag Handling.
+
+This is something we can do for RSS Feeds.  It does not work for ATOM feeds yet.
+
+The first thing we need to do is determine if a feed uses TITLE tags and if they come before or after an items enclosure tag.
+
+To do so, from a shell we can run:
+```
+wget -O - http://somesite.com/feed.rss | sed -n -e :a -e 's/.*<enclosure.*url\s*=\s*"\([^"]\+\)".*/URL \1/Ip' -e t -e "s/.*<enclosure.*url\s*'=\s*\([^i]\+\)'.*/URL \1/Ip" -e t -e 's/.*<title>\(.*\)<[/]title>.*$/TITLE \1/Ip' -e t -e '/\(<enclosure\|<title>\).*/I{N; | s/\ *\n/\ /;T;ba}'
+```
+
+This will give us a list of all the download URLS from the ENCLOSURE tags and TITLE tags from the feed.  Each line is identified by starting with either TITLE or URL.  If it is an item to download it is an URL.  If it is the name for the item, it will be the TITLE.  One exception to this and that is for many feeds we may see several TITLE lines at the top.  Podget ignores repeated TITLE tags and only uses the one in closest proximity to the URL.  
+
+Now there are two common options for TITLE and URL tags.  Most commonly feeds will have the TITLE tag then the URL tag.  Infrequently a feed may have the URL then the TITLE tag.
+
+So we have two possible options:
+* OPT_FILENAME_RENAME_TITLETAG - For feeds where TITLE tag precedes the URL tag.
+* OPT_FILENAME_RENAME_REVTITLETAG - For feeds where the URL tag precedes the TITLE tag. 
+
+We use these options in our serverlist file like so:
+```
+http://somesite.com/feed.rss CATEGORY Feed Name OPT_FILENAME_RENAME_TITLETAG             
+http://somesite.com/feed.rss CATEGORY Feed Name OPT_FILENAME_RENAME_REVTITLETAG 
+```
+
+Which version you use is dependent upon how the feed is formatted.
+
+On some feeds, you will find very little in common between the downloaded filename and the title.  For those feeds you may need to manually download a few items then listen to them to determine what order they have their tags.
+
+For some feeds, the downloaded filename will be superior to the title so you won't want to use these options.
+
+For some feeds, the title will not allow for easy listing in the order they were created and so you may want to also rename the downloaded file to include it's modification date.  To do so:
+```
+http://somesite.com/feed.rss CATEGORY Feed Name OPT_FILENAME_RENAME_TITLETAG OPT_FILENAME_RENAME_MDATE
+```
+
+This renames the downloaded file twice.  Once with the TITLE and then prefixes the name with the date / time that it was modified.  Renaming by modification date does not work for feeds hosted on all servers so it might take some testing to see if it works for you.
+
+
+### Determining if OPT_CONTENT_DISPOSITION or OPT_FILENAME_LOCATION will help a feed.
 
 This is perhaps the hardest question when it comes to using any of the options described by "OPT_" tags in your server list.  Unfortunately, we do not have an automated way to test feeds yet so we have to fallback on manual tests.
 
