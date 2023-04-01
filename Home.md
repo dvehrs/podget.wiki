@@ -40,7 +40,7 @@ For some feeds, the title will not allow for easy listing in the order they were
 http://somesite.com/feed.rss CATEGORY Feed Name OPT_FILENAME_RENAME_TITLETAG OPT_FILENAME_RENAME_MDATE
 ```
 
-This renames the downloaded file twice.  Once with the TITLE and then prefixes the name with the date / time that it was modified.  Renaming by modification date does not work for feeds hosted on all servers so it might take some testing to see if it works for you.
+This renames the downloaded file twice.  Once with the TITLE and then prefixes the name with the date / time that it was modified.  Renaming by modification date does not work for feeds hosted on all servers so it might take some testing to see if it works for you.  See below for more information about the OPT_FILENAME_RENAME_MDATE option.
 
 
 ### Determining if OPT_CONTENT_DISPOSITION or OPT_FILENAME_LOCATION will help a feed.
